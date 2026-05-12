@@ -7,6 +7,7 @@ import os
 import joblib
 import pandas as pd
 import uvicorn
+import xgboost as xgb
 
 app = FastAPI()
 
@@ -26,6 +27,45 @@ try:
 except Exception as e:
     model = None
     print(f"Warning: Model not loaded. {e}")
+
+
+def _format_feature_name(raw_name: str) -> str:
+    name = raw_name.split("__", 1)[-1]
+    return name
+
+
+def _build_feature_contributions(model_pipeline, X: pd.DataFrame):
+    try:
+        preprocessor = model_pipeline.named_steps.get("preprocessor")
+        classifier = model_pipeline.named_steps.get("classifier")
+        if preprocessor is None or classifier is None or not hasattr(classifier, "get_booster"):
+            return [None] * len(X)
+
+        transformed = preprocessor.transform(X)
+        feature_names = list(preprocessor.get_feature_names_out())
+        booster = classifier.get_booster()
+        matrix = xgb.DMatrix(transformed, feature_names=feature_names)
+        contributions = booster.predict(matrix, pred_contribs=True)
+
+        results = []
+        for row_index, row in enumerate(contributions):
+            feature_rows = []
+            for feature_name, contribution in zip(feature_names, row[:-1]):
+                raw_value = X.iloc[row_index].get(_format_feature_name(feature_name))
+                feature_rows.append({
+                    "feature": _format_feature_name(feature_name),
+                    "value": None if pd.isna(raw_value) else str(raw_value),
+                    "contribution": round(float(contribution), 6),
+                })
+
+            results.append({
+                "bias": round(float(row[-1]), 6),
+                "features": feature_rows,
+            })
+
+        return results
+    except Exception:
+        return [None] * len(X)
 
 @app.post("/api/predict")
 async def predict_ckd(file: UploadFile = File(...)):
@@ -51,6 +91,7 @@ async def predict_ckd(file: UploadFile = File(...)):
         
         # Get Predictions & Probabilities
         predictions = model.predict(X)
+        feature_contributions = _build_feature_contributions(model, X)
         try:
             probabilities = model.predict_proba(X)[:, 1]
         except:
@@ -69,7 +110,8 @@ async def predict_ckd(file: UploadFile = File(...)):
                 "confidence": conf,
                 "riskLevel": "High" if is_ckd else "Low",
                 # Include original features if you want to display them in the modal
-                "features": {col: str(val) for col, val in df.iloc[i].items()}
+                "features": {col: str(val) for col, val in df.iloc[i].items()},
+                "modelContributions": feature_contributions[i],
             })
             
         return {"predictions": results}

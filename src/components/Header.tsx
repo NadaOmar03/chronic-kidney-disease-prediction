@@ -1,4 +1,4 @@
-import { Activity, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 
 interface HeaderProps {
   isDark: boolean;
@@ -11,7 +11,20 @@ export default function Header({ isDark, onToggleDark }: HeaderProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-linear-to-br from-teal-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-teal-200">
-            <Activity className="w-5 h-5 text-white" />
+            <svg
+              viewBox="0 0 24 24"
+              className="w-5 h-5 text-white"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10.2 4.5c-2.8 0-5.2 2.4-5.2 5.4v3.1c0 3.6 2.4 6.5 5.6 6.5 2.1 0 3.4-1.3 3.4-3.2V7.6c0-1.8-1.4-3.1-3.2-3.1h-.6Z" />
+              <path d="M13.8 4.5c2.8 0 5.2 2.4 5.2 5.4v3.1c0 3.6-2.4 6.5-5.6 6.5-2.1 0-3.4-1.3-3.4-3.2V7.6c0-1.8 1.4-3.1 3.2-3.1h.6Z" />
+              <path d="M12 9.2v9.3" />
+            </svg>
           </div>
           <div>
             <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">

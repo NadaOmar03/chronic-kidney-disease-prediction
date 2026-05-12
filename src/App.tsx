@@ -7,6 +7,7 @@ import FileUpload from './components/FileUpload';
 import StatsCards from './components/StatsCards';
 import PatientTable from './components/PatientTable';
 import PatientModal from './components/PatientModal';
+import ResultsCharts from './components/ResultsCharts';
 import { getFeatureColumns, type PredictionResult } from './utils/ckdPredictor';
 
 export default function App() {
@@ -327,6 +328,7 @@ export default function App() {
               featureColumns={featureColumns}
               onSelectPatient={setSelectedPatient}
             />
+            <ResultsCharts results={results} />
 
             {/* Disclaimer */}
             <div className="text-center py-4">
